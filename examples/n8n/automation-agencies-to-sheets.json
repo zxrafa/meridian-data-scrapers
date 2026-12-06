@@ -1,0 +1,106 @@
+{
+  "name": "Meridian Data - Automation Agencies to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup Guide\n1. Open **Run Automation Agencies Actor** and replace `YOUR_APIFY_TOKEN` with your Apify API token.\n2. Open **Append to Google Sheets** and replace `YOUR_GOOGLE_SHEET_ID` with your target spreadsheet ID (connect your Google Sheets OAuth2 credential).\n3. Customize `platforms`, `country`, `minReviews`, or enable `enrichWebsite: true` for public corporate emails and social links.",
+        "height": 220,
+        "width": 440
+      },
+      "id": "note-agencies-setup",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 100]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual-agencies",
+      "name": "When clicking Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/meridian-data~ai-automation-partners-scraper/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"platforms\": [\"zapier\", \"make\", \"n8n\"],\n  \"deduplicateByDomain\": true,\n  \"enrichWebsite\": false,\n  \"maxItems\": 30\n}",
+        "options": {}
+      },
+      "id": "http-automation-agencies",
+      "name": "Run Automation Agencies Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 380]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "sheets-agencies-append",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [760, 380]
+    }
+  ],
+  "connections": {
+    "When clicking Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Run Automation Agencies Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Automation Agencies Actor": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,106 @@
+{
+  "name": "Meridian Data - New SaaS & AI Launches to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup Guide\n1. Open **Run SaaS Launches Actor** and replace `YOUR_APIFY_TOKEN` with your Apify API token.\n2. Open **Append to Google Sheets** and replace `YOUR_GOOGLE_SHEET_ID` with your Google Sheet ID (plus connect your Google Sheets OAuth2 credential).\n3. Run once manually, then swap Manual Trigger for a Schedule Trigger (`onlyNew: true` prevents duplicate alerts).",
+        "height": 220,
+        "width": 440
+      },
+      "id": "note-saas-setup",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 100]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual-saas",
+      "name": "When clicking Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/meridian-data~new-saas-ai-launches-radar/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"platforms\": [\"peerlist\", \"uneed\", \"microlaunch\", \"betalist\"],\n  \"onlyNew\": true,\n  \"monitorStateName\": \"n8n-daily-saas-launches\",\n  \"deduplicateByDomain\": true,\n  \"maxItems\": 25\n}",
+        "options": {}
+      },
+      "id": "http-saas-launches",
+      "name": "Run SaaS Launches Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 380]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "sheets-saas-append",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [760, 380]
+    }
+  ],
+  "connections": {
+    "When clicking Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Run SaaS Launches Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run SaaS Launches Actor": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

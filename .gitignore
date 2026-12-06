@@ -1,0 +1,7 @@
+GITHUB_SETUP.txt
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
+output.json
+*.csv
