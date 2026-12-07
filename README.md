@@ -95,11 +95,12 @@ All 6 Actors work natively as live tools in **Claude Desktop**, **Cursor**, and 
 
 ## n8n & Clay.com Integration
 
-Ready-to-import n8n workflows live in [`examples/n8n/`](./examples/n8n) using only official native nodes (**Manual Trigger → HTTP Request → Google Sheets**):
+Ready-to-import n8n workflows live in [`examples/n8n/`](./examples/n8n) using only official native nodes (**Manual Trigger → HTTP Request → Google Sheets**) with Sticky Note documentation:
 
 - [`new-saas-launches-to-sheets.json`](./examples/n8n/new-saas-launches-to-sheets.json) — Incremental daily SaaS & AI launches (`onlyNew: true`) synced into Google Sheets.
-- [`automation-agencies-to-sheets.json`](./examples/n8n/automation-agencies-to-sheets.json) — Multi-platform Zapier, Make.com & n8n certified agencies exported for outbound.
 - [`newsletter-sponsors-to-sheets.json`](./examples/n8n/newsletter-sponsors-to-sheets.json) — Newsletter ad rates, estimated CPM & previous advertisers synced to a media-buying sheet.
+- [`ai-jobs-to-sheets.json`](./examples/n8n/ai-jobs-to-sheets.json) — Remote AI & startup jobs with normalized USD salaries (`onlyNew: true`) synced into Google Sheets.
+- [`automation-agencies-to-sheets.json`](./examples/n8n/automation-agencies-to-sheets.json) — Multi-platform Zapier, Make.com & n8n certified agencies exported for outbound.
 
 ### Using with Clay.com
 

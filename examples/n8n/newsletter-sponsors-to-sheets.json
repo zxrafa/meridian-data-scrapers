@@ -3,23 +3,37 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup Guide\n1. Open **Run Newsletter Sponsors Actor** and replace `YOUR_APIFY_TOKEN` with your Apify API token.\n2. Open **Append to Google Sheets** and replace `YOUR_GOOGLE_SHEET_ID` with your Google Sheet ID (connect your Google Sheets OAuth2 credential).\n3. Adjust `minSubscribers`, `maxCpmUsd`, or `categories` to shortlist sponsorship inventory automatically.",
-        "height": 220,
-        "width": 440
+        "content": "## Track B2B Newsletter Sponsorship Rates & Open Slots in Google Sheets\n\nCollect verified newsletters accepting paid sponsorships across Paved, Hecto, and InboxReads with real subscriber counts, ad prices, estimated CPM, and past advertisers.\n\n### How it works\n1. Trigger manually or switch to a weekly Schedule Trigger to spot newly listed publishers.\n2. The **Fetch Newsletter Sponsors (Apify)** node runs `meridian-data/newsletter-sponsorship-marketplace-scraper` with `onlyNew: true`, keeping priced inventory first and filtering by subscriber range and maximum CPM.\n3. Normalized rows (subscribers, starting price, estimated CPM USD, next open slot date, previous advertisers, and `valueScore`) append directly to Google Sheets.\n\n### Setup steps\n1. Create an Apify account (`$5/month` free credits included) and copy your API token.\n2. Open **Fetch Newsletter Sponsors (Apify)** and replace `YOUR_APIFY_TOKEN` in the `Authorization` header.\n3. Open **Append Sponsors to Google Sheets**, connect your Google Sheets OAuth2 credential, and replace `YOUR_GOOGLE_SHEET_ID` with your spreadsheet ID.\n\n### Customization\nAdjust `minSubscribers`, `maxCpmUsd`, `categories`, or `verifiedOnly` in the JSON body.",
+        "height": 420,
+        "width": 460,
+        "color": 4
       },
-      "id": "note-newsletters-setup",
-      "name": "Sticky Note",
+      "id": "note-newsletters-overview",
+      "name": "Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [180, 100]
+      "position": [80, 60]
+    },
+    {
+      "parameters": {
+        "content": "## Media Buying Pipeline\nPulls sponsorship rate cards, CPM metrics, open slots, and previous advertisers from Apify and appends rows to Google Sheets.",
+        "height": 260,
+        "width": 840,
+        "color": 7
+      },
+      "id": "note-newsletters-pipeline",
+      "name": "Pipeline Section",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [580, 180]
     },
     {
       "parameters": {},
       "id": "trigger-manual-newsletters",
-      "name": "When clicking Execute Workflow",
+      "name": "Start Workflow",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [200, 380]
+      "position": [620, 290]
     },
     {
       "parameters": {
@@ -37,13 +51,15 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\n  \"sources\": [\"paved\", \"hecto\", \"inboxreads\"],\n  \"minSubscribers\": 10000,\n  \"maxCpmUsd\": 40,\n  \"onlyNew\": true,\n  \"monitorStateName\": \"n8n-weekly-newsletter-sponsors\",\n  \"maxItems\": 30\n}",
-        "options": {}
+        "options": {
+          "timeout": 120000
+        }
       },
       "id": "http-newsletter-sponsors",
-      "name": "Run Newsletter Sponsors Actor",
+      "name": "Fetch Newsletter Sponsors (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 380]
+      "position": [900, 290]
     },
     {
       "parameters": {
@@ -65,29 +81,29 @@
         "options": {}
       },
       "id": "sheets-newsletters-append",
-      "name": "Append to Google Sheets",
+      "name": "Append Sponsors to Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [760, 380]
+      "position": [1180, 290]
     }
   ],
   "connections": {
-    "When clicking Execute Workflow": {
+    "Start Workflow": {
       "main": [
         [
           {
-            "node": "Run Newsletter Sponsors Actor",
+            "node": "Fetch Newsletter Sponsors (Apify)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Run Newsletter Sponsors Actor": {
+    "Fetch Newsletter Sponsors (Apify)": {
       "main": [
         [
           {
-            "node": "Append to Google Sheets",
+            "node": "Append Sponsors to Google Sheets",
             "type": "main",
             "index": 0
           }

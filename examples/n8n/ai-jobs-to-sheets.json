@@ -1,0 +1,122 @@
+{
+  "name": "Meridian Data - AI & Startup Jobs Monitor to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Monitor New AI & Startup Jobs with USD Salaries in Google Sheets\n\nAutomatically track newly posted AI, ML, and startup engineering roles across AI-Jobs, Welcome to the Jungle, Hiring.cafe, and EchoJobs with normalized USD salary bands and remote status.\n\n### How it works\n1. Start manually or switch to a daily Schedule Trigger for ongoing hiring alerts.\n2. The **Fetch AI Startup Jobs (Apify)** node runs `meridian-data/ai-tech-startup-jobs-monitor` with `onlyNew: true` so already-seen job postings are excluded automatically.\n3. Clean, deduplicated job rows (title, company, normalized country, remote flag, `salaryMinUsd`, `salaryMaxUsd`, skills, and `applyUrl`) are appended to Google Sheets.\n\n### Setup steps\n1. Create an Apify account (`$5/month` free credits included) and copy your API token.\n2. Open **Fetch AI Startup Jobs (Apify)** and replace `YOUR_APIFY_TOKEN` in the `Authorization` header.\n3. Open **Append Jobs to Google Sheets**, connect your Google Sheets OAuth2 credential, and replace `YOUR_GOOGLE_SHEET_ID` with your spreadsheet ID.\n\n### Customization\nTune `searchQuery`, `remoteOnly`, `country`, `seniority`, or `minSalaryUsd` inside the JSON body.",
+        "height": 420,
+        "width": 460,
+        "color": 4
+      },
+      "id": "note-jobs-overview",
+      "name": "Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [80, 60]
+    },
+    {
+      "parameters": {
+        "content": "## Job Alerts Pipeline\nFetches newly posted AI and startup openings with `onlyNew: true`, normalizes salary bands to USD, and appends clean rows to Google Sheets.",
+        "height": 260,
+        "width": 840,
+        "color": 7
+      },
+      "id": "note-jobs-pipeline",
+      "name": "Pipeline Section",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [580, 180]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual-jobs",
+      "name": "Start Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [620, 290]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/meridian-data~ai-tech-startup-jobs-monitor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sources\": [\"ai_jobs\", \"hiring_cafe\", \"echojobs\", \"wttj\"],\n  \"searchQuery\": \"AI\",\n  \"remoteOnly\": true,\n  \"onlyNew\": true,\n  \"monitorStateName\": \"n8n-daily-ai-jobs\",\n  \"maxItems\": 30\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-ai-jobs",
+      "name": "Fetch AI Startup Jobs (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 290]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "sheets-jobs-append",
+      "name": "Append Jobs to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1180, 290]
+    }
+  ],
+  "connections": {
+    "Start Workflow": {
+      "main": [
+        [
+          {
+            "node": "Fetch AI Startup Jobs (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch AI Startup Jobs (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Append Jobs to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

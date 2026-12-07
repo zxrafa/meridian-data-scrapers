@@ -3,23 +3,37 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup Guide\n1. Open **Run SaaS Launches Actor** and replace `YOUR_APIFY_TOKEN` with your Apify API token.\n2. Open **Append to Google Sheets** and replace `YOUR_GOOGLE_SHEET_ID` with your Google Sheet ID (plus connect your Google Sheets OAuth2 credential).\n3. Run once manually, then swap Manual Trigger for a Schedule Trigger (`onlyNew: true` prevents duplicate alerts).",
-        "height": 220,
-        "width": 440
+        "content": "## Daily New SaaS & AI Launches Radar to Google Sheets\n\nAutomatically collect newly launched SaaS and AI products across Peerlist, Uneed, MicroLaunch, and BetaList every day and append deduplicated startup rows to Google Sheets.\n\n### How it works\n1. Start manually or replace the trigger with a Schedule Trigger for daily or weekly runs.\n2. The **Fetch New SaaS Launches (Apify)** node calls `meridian-data/new-saas-ai-launches-radar` synchronously with `onlyNew: true` so previously delivered launches are skipped automatically.\n3. Deduplicated records (product name, tagline, clean domain, launch platforms, upvotes, categories, traction score, and founder handles) are appended to your spreadsheet.\n\n### Setup steps\n1. Create an Apify account (`$5/month` free credits included) and copy your API token.\n2. Open **Fetch New SaaS Launches (Apify)** and replace `YOUR_APIFY_TOKEN` in the `Authorization` header.\n3. Open **Append Launches to Google Sheets**, connect your Google Sheets OAuth2 credential, and replace `YOUR_GOOGLE_SHEET_ID` with your spreadsheet ID.\n\n### Customization\nFilter by keyword (`searchQuery`), niche (`category`), or minimum traction (`minUpvotes`) in the JSON body.",
+        "height": 420,
+        "width": 460,
+        "color": 4
       },
-      "id": "note-saas-setup",
-      "name": "Sticky Note",
+      "id": "note-saas-overview",
+      "name": "Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [180, 100]
+      "position": [80, 60]
+    },
+    {
+      "parameters": {
+        "content": "## Extract & Append Pipeline\nFetches newly launched AI/SaaS startups via Apify (`onlyNew: true`) and writes clean, domain-deduplicated rows directly to Google Sheets.",
+        "height": 260,
+        "width": 840,
+        "color": 7
+      },
+      "id": "note-saas-pipeline",
+      "name": "Pipeline Section",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [580, 180]
     },
     {
       "parameters": {},
       "id": "trigger-manual-saas",
-      "name": "When clicking Execute Workflow",
+      "name": "Start Workflow",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [200, 380]
+      "position": [620, 290]
     },
     {
       "parameters": {
@@ -37,13 +51,15 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\n  \"platforms\": [\"peerlist\", \"uneed\", \"microlaunch\", \"betalist\"],\n  \"onlyNew\": true,\n  \"monitorStateName\": \"n8n-daily-saas-launches\",\n  \"deduplicateByDomain\": true,\n  \"maxItems\": 25\n}",
-        "options": {}
+        "options": {
+          "timeout": 120000
+        }
       },
       "id": "http-saas-launches",
-      "name": "Run SaaS Launches Actor",
+      "name": "Fetch New SaaS Launches (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 380]
+      "position": [900, 290]
     },
     {
       "parameters": {
@@ -65,29 +81,29 @@
         "options": {}
       },
       "id": "sheets-saas-append",
-      "name": "Append to Google Sheets",
+      "name": "Append Launches to Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [760, 380]
+      "position": [1180, 290]
     }
   ],
   "connections": {
-    "When clicking Execute Workflow": {
+    "Start Workflow": {
       "main": [
         [
           {
-            "node": "Run SaaS Launches Actor",
+            "node": "Fetch New SaaS Launches (Apify)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Run SaaS Launches Actor": {
+    "Fetch New SaaS Launches (Apify)": {
       "main": [
         [
           {
-            "node": "Append to Google Sheets",
+            "node": "Append Launches to Google Sheets",
             "type": "main",
             "index": 0
           }
